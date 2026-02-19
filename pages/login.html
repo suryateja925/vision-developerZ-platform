@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Vision DeveloperZ</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        body {
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .auth-bg {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(108, 99, 255, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(255, 107, 157, 0.08) 0%, transparent 50%),
+                var(--bg-primary);
+        }
+
+        .auth-grid {
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .auth-container {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* LEFT PANEL */
+        .auth-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            gap: 40px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--purple), var(--cyan));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(108, 99, 255, 0.4);
+        }
+
+        .brand-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .brand-name span {
+            background: linear-gradient(135deg, var(--purple), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero-text h1 .highlight {
+            background: linear-gradient(135deg, var(--purple), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .feature-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .feature-dot.purple {
+            background: var(--purple);
+            box-shadow: 0 0 10px var(--purple);
+        }
+
+        .feature-dot.cyan {
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        .feature-dot.pink {
+            background: var(--pink);
+            box-shadow: 0 0 10px var(--pink);
+        }
+
+        .feature-dot.green {
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        /* RIGHT PANEL — FORM */
+        .auth-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 1px solid var(--border);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(18, 18, 31, 0.8);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 32px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, var(--purple), #5a52e0);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.35);
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .auth-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            border-color: rgba(108, 99, 255, 0.5);
+            background: rgba(108, 99, 255, 0.05);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .forgot-link {
+            float: right;
+            font-size: 0.78rem;
+            color: var(--purple);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .forgot-link:hover {
+            color: var(--cyan);
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--purple), #5a52e0);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: var(--transition);
+            box-shadow: 0 6px 25px rgba(108, 99, 255, 0.4);
+            margin-top: 6px;
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 35px rgba(108, 99, 255, 0.55);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .social-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: var(--transition);
+        }
+
+        .social-btn:hover {
+            border-color: var(--border-active);
+            color: var(--text-primary);
+            background: rgba(108, 99, 255, 0.05);
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        /* FLOATING ORBS */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbFloat 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .orb-1 {
+            width: 350px;
+            height: 350px;
+            background: rgba(108, 99, 255, 0.12);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 250px;
+            height: 250px;
+            background: rgba(0, 212, 255, 0.08);
+            bottom: -80px;
+            right: 30%;
+            animation-delay: 3s;
+        }
+
+        @keyframes orbFloat {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(20px, -20px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .auth-container {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-left {
+                display: none;
+            }
+
+            .auth-right {
+                padding: 24px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-bg"></div>
+    <div class="auth-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="auth-container">
+        <!-- LEFT BRANDING -->
+        <div class="auth-left">
+            <div class="brand">
+                <div class="brand-icon">V</div>
+                <div class="brand-name">Vision <span>DeveloperZ</span></div>
+            </div>
+
+            <div class="hero-text">
+                <h1>Build Your <span class="highlight">Future</span> in Tech</h1>
+                <p>Join thousands of developers leveling up their careers with structured learning paths, real projects,
+                    and expert guidance.</p>
+            </div>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-dot purple"></div>200+ Curated courses across all tech domains
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot cyan"></div>AI-powered skill gap analysis & recommendations
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot pink"></div>Real-world projects with mentor feedback
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot green"></div>Track your progress & earn certificates
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT FORM -->
+        <div class="auth-right">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="loginTab" onclick="switchTab('login')">Login</div>
+                    <div class="auth-tab" id="signupTab" onclick="switchTab('signup')">Sign Up</div>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div class="form-section active" id="loginSection">
+                    <h2 class="auth-title">Welcome back 👋</h2>
+                    <p class="auth-subtitle">Sign in to continue your learning journey</p>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" placeholder="you@example.com" id="loginEmail">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            Password
+                            <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+                        </label>
+                        <input type="password" class="form-input" placeholder="••••••••" id="loginPassword">
+                    </div>
+
+                    <button class="btn-auth" id="loginBtn">Sign In →</button>
+
+                    <div class="auth-divider">or continue with</div>
+
+                    <div class="social-btns">
+                        <button class="social-btn" id="googleLoginBtn">🔵 Google</button>
+                        <button class="social-btn" id="githubLoginBtn">⚫ GitHub</button>
+                    </div>
+                </div>
+
+                <!-- SIGNUP FORM -->
+                <div class="form-section" id="signupSection">
+                    <h2 class="auth-title">Create Account ✨</h2>
+                    <p class="auth-subtitle">Start your learning journey today</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-input" placeholder="John" id="signupFirst">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-input" placeholder="Doe" id="signupLast">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" placeholder="you@example.com" id="signupEmail">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" placeholder="Min. 8 characters" id="signupPassword">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">I want to learn</label>
+                        <select class="form-input">
+                            <option value="">Select your interest</option>
+                            <option>Web Development</option>
+                            <option>Mobile Development</option>
+                            <option>Data Science & AI</option>
+                            <option>UI/UX Design</option>
+                            <option>DevOps & Cloud</option>
+                            <option>Cybersecurity</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-auth" id="signupBtn">Create Account →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Auth Logic -->
+    <script type="module">
+        // ── Imports ───────────────────────────────────────────────
+        import { auth } from '../js/firebase.js';
+        import {
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            sendPasswordResetEmail,
+            signInWithPopup,
+            GoogleAuthProvider,
+            GithubAuthProvider,
+            onAuthStateChanged
+        } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+
+        // ── Tab switcher ──────────────────────────────────────────
+        window.switchTab = function (tab) {
+            document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+            document.getElementById('signupTab').classList.toggle('active', tab === 'signup');
+            document.getElementById('loginSection').classList.toggle('active', tab === 'login');
+            document.getElementById('signupSection').classList.toggle('active', tab === 'signup');
+        };
+
+        // ── Redirect if already logged in ─────────────────────────
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                console.log('✅ Already logged in:', user.email);
+                window.location.href = 'dashboard.html';
+            }
+        });
+
+        // ── Toast helper ──────────────────────────────────────────
+        function toast(msg, type = 'error') {
+            const existing = document.getElementById('authToast');
+            if (existing) existing.remove();
+            const t = document.createElement('div');
+            t.id = 'authToast';
+            const color = type === 'success'
+                ? 'linear-gradient(135deg,#00E5A0,#00b37e)'
+                : type === 'info'
+                    ? 'linear-gradient(135deg,#6C63FF,#00D4FF)'
+                    : 'linear-gradient(135deg,#FF6B9D,#e05580)';
+            t.style.cssText = `position:fixed;top:24px;right:24px;background:${color};color:#fff;
+                padding:13px 20px;border-radius:12px;font-weight:600;z-index:9999;
+                font-family:'Outfit',sans-serif;font-size:0.875rem;
+                box-shadow:0 8px 24px rgba(0,0,0,0.3);
+                animation:fadeInUp 0.3s ease;max-width:340px;line-height:1.4`;
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 4000);
+        }
+
+        // ── Button loading state ───────────────────────────────────
+        function setLoading(btn, loading, defaultText) {
+            btn.disabled = loading;
+            btn.textContent = loading ? '⏳ Please wait...' : defaultText;
+            btn.style.opacity = loading ? '0.7' : '1';
+        }
+
+        // ── Friendly Firebase error messages ──────────────────────
+        function friendlyError(code) {
+            const map = {
+                'auth/invalid-email': '📧 Please enter a valid email address.',
+                'auth/user-not-found': '🔍 No account found with this email.',
+                'auth/wrong-password': '🔑 Incorrect password. Try again.',
+                'auth/invalid-credential': '🔑 Invalid email or password. Please check and try again.',
+                'auth/email-already-in-use': '📮 This email is already registered. Try logging in.',
+                'auth/weak-password': '🔒 Password must be at least 6 characters.',
+                'auth/popup-closed-by-user': '❌ Sign-in popup was closed.',
+                'auth/cancelled-popup-request': '❌ Popup was cancelled.',
+                'auth/network-request-failed': '🌐 Network error. Check your connection.',
+                'auth/too-many-requests': '⚠️ Too many attempts. Please wait a moment and try again.',
+                'auth/operation-not-allowed': '⚠️ This sign-in method is not enabled in Firebase console.',
+                'auth/account-exists-with-different-credential': '⚠️ An account already exists with this email using a different sign-in method.',
+            };
+            console.error('🔴 Firebase Auth Error:', code);
+            return map[code] || `⚠️ Something went wrong (${code}). Please try again.`;
+        }
+
+        // ── Email/Password LOGIN ──────────────────────────────────
+        const loginBtn = document.getElementById('loginBtn');
+        loginBtn.addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            if (!email || !password) { toast('📝 Please fill in all fields.'); return; }
+            setLoading(loginBtn, true, 'Sign In →');
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                console.log('✅ Login success:', cred.user.email);
+                toast('✅ Signed in! Redirecting...', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 900);
+            } catch (e) {
+                toast(friendlyError(e.code));
+                setLoading(loginBtn, false, 'Sign In →');
+            }
+        });
+
+        // ── Email/Password SIGNUP ─────────────────────────────────
+        const signupBtn = document.getElementById('signupBtn');
+        signupBtn.addEventListener('click', async () => {
+            const first = document.getElementById('signupFirst').value.trim();
+            const last = document.getElementById('signupLast').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            if (!first || !email || !password) { toast('📝 Please fill in all required fields.'); return; }
+            if (password.length < 6) { toast('🔒 Password must be at least 6 characters.'); return; }
+            setLoading(signupBtn, true, 'Create Account →');
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(cred.user, { displayName: `${first} ${last}`.trim() });
+                console.log('✅ Signup success:', cred.user.email);
+                toast('🎉 Account created! Redirecting...', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 900);
+            } catch (e) {
+                toast(friendlyError(e.code));
+                setLoading(signupBtn, false, 'Create Account →');
+            }
+        });
+
+        // ── Google Sign-In ────────────────────────────────────────
+        document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+            try {
+                const provider = new GoogleAuthProvider();
+                const cred = await signInWithPopup(auth, provider);
+                console.log('✅ Google sign-in:', cred.user.email);
+                toast('✅ Google sign-in successful!', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 900);
+            } catch (e) {
+                if (e.code !== 'auth/popup-closed-by-user') toast(friendlyError(e.code));
+            }
+        });
+
+        // ── GitHub Sign-In ────────────────────────────────────────
+        document.getElementById('githubLoginBtn').addEventListener('click', async () => {
+            try {
+                const provider = new GithubAuthProvider();
+                const cred = await signInWithPopup(auth, provider);
+                console.log('✅ GitHub sign-in:', cred.user.email);
+                toast('✅ GitHub sign-in successful!', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 900);
+            } catch (e) {
+                if (e.code !== 'auth/popup-closed-by-user') toast(friendlyError(e.code));
+            }
+        });
+
+        // ── Forgot Password ───────────────────────────────────────
+        document.getElementById('forgotLink').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            if (!email) { toast('📧 Enter your email above first, then click Forgot password.', 'info'); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                toast('📬 Password reset email sent! Check your inbox.', 'success');
+            } catch (e) { toast(friendlyError(e.code)); }
+        });
+
+        // ── Enter key support ─────────────────────────────────────
+        document.getElementById('loginPassword').addEventListener('keydown', e => {
+            if (e.key === 'Enter') loginBtn.click();
+        });
+        document.getElementById('signupPassword').addEventListener('keydown', e => {
+            if (e.key === 'Enter') signupBtn.click();
+        });
+        document.getElementById('loginEmail').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('loginPassword').focus();
+        });
+        document.getElementById('signupEmail').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('signupPassword').focus();
+        });
+    </script>
+</body>
+
+</html>

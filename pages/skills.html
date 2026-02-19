@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills — Vision DeveloperZ</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .skill-hero {
+            background: linear-gradient(135deg, rgba(0, 229, 160, 0.12), rgba(0, 212, 255, 0.08));
+            border: 1px solid rgba(0, 229, 160, 0.2);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .skill-hero-icon {
+            font-size: 3.5rem;
+            flex-shrink: 0;
+        }
+
+        .skill-hero h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .skill-hero p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* RADAR CHART MOCK */
+        .radar-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .radar-chart {
+            width: 220px;
+            height: 220px;
+            position: relative;
+        }
+
+        /* SKILL CARDS */
+        .skill-category {
+            margin-bottom: 32px;
+        }
+
+        .skill-cat-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .skill-cards-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .skill-badge-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-badge-card:hover {
+            border-color: var(--border-active);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(108, 99, 255, 0.1);
+        }
+
+        .skill-badge-card.mastered {
+            border-color: rgba(0, 229, 160, 0.3);
+        }
+
+        .skill-badge-card.in-progress {
+            border-color: rgba(108, 99, 255, 0.3);
+        }
+
+        .skill-icon-large {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .skill-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .skill-level-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .skill-xp {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .mastery-ring {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* ASSESSMENT CARD */
+        .assessment-card {
+            background: linear-gradient(135deg, var(--bg-card), rgba(108, 99, 255, 0.05));
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: var(--radius);
+            padding: 28px;
+            text-align: center;
+        }
+
+        .assessment-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .assessment-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        /* SKILLS PATH */
+        .path-lane {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .path-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding-bottom: 24px;
+            position: relative;
+        }
+
+        .path-step:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 40px;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .path-step.done:not(:last-child)::before {
+            background: var(--green);
+        }
+
+        .path-node {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .path-node.done {
+            background: rgba(0, 229, 160, 0.15);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .path-node.active {
+            background: rgba(108, 99, 255, 0.15);
+            border-color: var(--purple);
+            color: var(--purple);
+        }
+
+        .path-info {
+            flex: 1;
+            padding-top: 6px;
+        }
+
+        .path-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .path-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div id="sidebarMount"></div>
+    <div class="main-content">
+        <header class="topbar">
+            <button class="mobile-menu-btn" aria-label="Open menu">☰</button>
+            <div class="topbar-title">⚡ Skills</div>
+            <div class="topbar-actions">
+                <button class="icon-btn" title="Notifications">🔔<span class="badge"></span></button>
+                <button class="icon-btn" title="Messages">💬</button>
+                <button class="icon-btn" onclick="window.location.href='login.html'">⏻</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- HERO -->
+            <div class="skill-hero">
+                <div class="skill-hero-icon">⚡</div>
+                <div>
+                    <h1>Skill Assessment Hub</h1>
+                    <p>Test your knowledge, identify gaps, and level up with personalized learning paths</p>
+                </div>
+                <button class="btn btn-primary btn-lg" style="margin-left:auto" onclick="startAssessment()">Start
+                    Assessment →</button>
+            </div>
+
+            <!-- MAIN GRID -->
+            <div class="grid-2" style="gap:24px;margin-bottom:28px">
+                <!-- SKILL RADAR -->
+                <div class="card">
+                    <div class="section-header">
+                        <div class="section-title">🕸️ Skill Radar</div>
+                        <span class="badge badge-purple">Your Profile</span>
+                    </div>
+                    <div class="radar-wrap">
+                        <svg width="220" height="220" viewBox="0 0 220 220">
+                            <!-- Hexagon web -->
+                            <polygon points="110,20 190,65 190,155 110,200 30,155 30,65" fill="none"
+                                stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                            <polygon points="110,45 170,78 170,142 110,175 50,142 50,78" fill="none"
+                                stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                            <polygon points="110,70 150,91 150,129 110,150 70,129 70,91" fill="none"
+                                stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                            <!-- Filled radar -->
+                            <polygon points="110,40 182,100 160,158 85,168 42,108 75,48" fill="rgba(108,99,255,0.2)"
+                                stroke="#6C63FF" stroke-width="2" />
+                            <!-- Skill dots -->
+                            <circle cx="110" cy="40" r="5" fill="#6C63FF" />
+                            <circle cx="182" cy="100" r="5" fill="#00D4FF" />
+                            <circle cx="160" cy="158" r="5" fill="#FF6B9D" />
+                            <circle cx="85" cy="168" r="5" fill="#00E5A0" />
+                            <circle cx="42" cy="108" r="5" fill="#FF9F43" />
+                            <circle cx="75" cy="48" r="5" fill="#6C63FF" />
+                            <!-- Labels -->
+                            <text x="110" y="14" fill="#8892a4" font-size="11" text-anchor="middle"
+                                font-family="Outfit">JS/TS</text>
+                            <text x="196" y="104" fill="#8892a4" font-size="11" text-anchor="start"
+                                font-family="Outfit">React</text>
+                            <text x="168" y="174" fill="#8892a4" font-size="11" text-anchor="middle"
+                                font-family="Outfit">Python</text>
+                            <text x="80" y="186" fill="#8892a4" font-size="11" text-anchor="middle"
+                                font-family="Outfit">SQL</text>
+                            <text x="10" y="108" fill="#8892a4" font-size="11" text-anchor="start"
+                                font-family="Outfit">CSS</text>
+                            <text x="58" y="40" fill="#8892a4" font-size="11" text-anchor="middle"
+                                font-family="Outfit">Git</text>
+                        </svg>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                        <div style="padding:10px;background:rgba(255,255,255,0.03);border-radius:8px;text-align:center">
+                            <div style="font-size:1.3rem;font-weight:800;color:var(--purple)">24</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted)">Skills Learned</div>
+                        </div>
+                        <div style="padding:10px;background:rgba(255,255,255,0.03);border-radius:8px;text-align:center">
+                            <div style="font-size:1.3rem;font-weight:800;color:var(--green)">8</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted)">Mastered</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEARNING PATH -->
+                <div class="card">
+                    <div class="section-header">
+                        <div class="section-title">🛤️ Learning Path</div>
+                        <span class="badge badge-cyan">Full Stack</span>
+                    </div>
+                    <div class="path-lane">
+                        <div class="path-step done">
+                            <div class="path-node done">✓</div>
+                            <div class="path-info">
+                                <div class="path-title">HTML & CSS Fundamentals</div>
+                                <div class="path-desc">Completed • 12h • 100 XP earned</div>
+                            </div>
+                            <span class="badge badge-green">Done</span>
+                        </div>
+                        <div class="path-step done">
+                            <div class="path-node done">✓</div>
+                            <div class="path-info">
+                                <div class="path-title">JavaScript Essentials</div>
+                                <div class="path-desc">Completed • 20h • 200 XP earned</div>
+                            </div>
+                            <span class="badge badge-green">Done</span>
+                        </div>
+                        <div class="path-step">
+                            <div class="path-node active">3</div>
+                            <div class="path-info">
+                                <div class="path-title">React.js & State Management</div>
+                                <div class="path-desc">In progress • 32h • 72% complete</div>
+                            </div>
+                            <span class="badge badge-purple">Active</span>
+                        </div>
+                        <div class="path-step">
+                            <div class="path-node">4</div>
+                            <div class="path-info">
+                                <div class="path-title">Node.js & REST APIs</div>
+                                <div class="path-desc">Locked • 36h • 300 XP</div>
+                            </div>
+                            <span class="badge badge-orange">Next</span>
+                        </div>
+                        <div class="path-step">
+                            <div class="path-node">5</div>
+                            <div class="path-info">
+                                <div class="path-title">Database Design & ORM</div>
+                                <div class="path-desc">Locked • 22h • 250 XP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SKILL CATEGORIES -->
+            <div class="skill-category">
+                <div class="skill-cat-title"><span>💻</span> Frontend Development</div>
+                <div class="skill-cards-row" id="frontendSkills"></div>
+            </div>
+
+            <div class="skill-category">
+                <div class="skill-cat-title"><span>⚙️</span> Backend & DevOps</div>
+                <div class="skill-cards-row" id="backendSkills"></div>
+            </div>
+
+            <div class="skill-category">
+                <div class="skill-cat-title"><span>🤖</span> AI & Data Science</div>
+                <div class="skill-cards-row" id="aiSkills"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('sidebarMount').innerHTML = getSidebarHTML('skills');
+
+        const skillSets = {
+            frontendSkills: [
+                { icon: '⚛️', name: 'React.js', level: 'Advanced', pct: 85, status: 'in-progress', xp: 400 },
+                { icon: '🌐', name: 'HTML/CSS', level: 'Master', pct: 95, status: 'mastered', xp: 500 },
+                { icon: '🟨', name: 'JavaScript', level: 'Advanced', pct: 88, status: 'mastered', xp: 600 },
+                { icon: '💙', name: 'TypeScript', level: 'Intermediate', pct: 65, status: 'in-progress', xp: 280 },
+                { icon: '🎨', name: 'Figma', level: 'Beginner', pct: 40, status: '', xp: 120 },
+                { icon: '🅱️', name: 'Vue.js', level: 'Beginner', pct: 30, status: '', xp: 80 },
+            ],
+            backendSkills: [
+                { icon: '🟢', name: 'Node.js', level: 'Intermediate', pct: 70, status: 'in-progress', xp: 350 },
+                { icon: '🐍', name: 'Python', level: 'Intermediate', pct: 72, status: 'in-progress', xp: 380 },
+                { icon: '🐳', name: 'Docker', level: 'Beginner', pct: 40, status: '', xp: 150 },
+                { icon: '☁️', name: 'AWS', level: 'Beginner', pct: 25, status: '', xp: 90 },
+                { icon: '🗄️', name: 'PostgreSQL', level: 'Intermediate', pct: 60, status: '', xp: 260 },
+            ],
+            aiSkills: [
+                { icon: '🤖', name: 'Machine Learning', level: 'Beginner', pct: 35, status: '', xp: 150 },
+                { icon: '📊', name: 'Data Analysis', level: 'Intermediate', pct: 55, status: 'in-progress', xp: 220 },
+                { icon: '🧠', name: 'Deep Learning', level: 'Beginner', pct: 20, status: '', xp: 80 },
+                { icon: '📈', name: 'Data Viz', level: 'Intermediate', pct: 60, status: '', xp: 240 },
+            ]
+        };
+
+        Object.entries(skillSets).forEach(([id, skills]) => {
+            document.getElementById(id).innerHTML = skills.map(s => `
+        <div class="skill-badge-card ${s.status}">
+          <div class="skill-icon-large">${s.icon}</div>
+          <div class="skill-name">${s.name}</div>
+          <div class="skill-level-label" style="color:${s.status === 'mastered' ? 'var(--green)' : s.status === 'in-progress' ? 'var(--purple)' : 'var(--text-muted)'}">${s.level}</div>
+          <div class="progress-bar-wrap" style="margin-bottom:8px">
+            <div class="progress-bar-fill" style="width:${s.pct}%;background:${s.status === 'mastered' ? 'var(--green)' : 'linear-gradient(90deg,var(--purple),var(--cyan))'}"></div>
+          </div>
+          <div class="skill-xp">⭐ ${s.xp} XP earned</div>
+        </div>
+      `).join('');
+        });
+
+        function startAssessment() {
+            alert('🧠 Starting Skill Assessment...\n\nThis will test your current knowledge level and recommend personalized learning paths!');
+        }
+    </script>
+</body>
+
+</html>

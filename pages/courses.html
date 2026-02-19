@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses — Vision DeveloperZ</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .filter-chip.active,
+        .filter-chip:hover {
+            background: linear-gradient(135deg, var(--purple), #5a52e0);
+            border-color: var(--purple);
+            color: #fff;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .c-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .c-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-active);
+            box-shadow: 0 16px 50px rgba(108, 99, 255, 0.15);
+        }
+
+        .c-thumb {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .c-thumb .c-label {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+        }
+
+        .c-thumb .c-fav {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        .c-body {
+            padding: 20px;
+        }
+
+        .c-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .c-instructor {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .c-stats {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        .c-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .c-price {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--purple);
+        }
+
+        .c-price.free {
+            color: var(--green);
+        }
+
+        .rating-stars {
+            color: #FFD700;
+            font-size: 0.75rem;
+        }
+
+        .hero-courses {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(0, 212, 255, 0.06));
+            border: 1px solid rgba(108, 99, 255, 0.18);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hero-courses h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .hero-courses p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .courses-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .c-stat {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .c-stat-icon {
+            font-size: 1.6rem;
+        }
+
+        .c-stat-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .c-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .search-courses {
+            position: relative;
+            max-width: 360px;
+        }
+
+        .search-courses input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px 10px 40px;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-courses input:focus {
+            border-color: rgba(108, 99, 255, 0.4);
+        }
+
+        .search-courses input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-icon2 {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div id="sidebarMount"></div>
+    <div class="main-content">
+        <header class="topbar">
+            <button class="mobile-menu-btn" aria-label="Open menu">☰</button>
+            <div class="topbar-title">📚 Courses</div>
+            <div class="topbar-search">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input type="text" placeholder="Search courses, skills...">
+            </div>
+            <div class="topbar-actions">
+                <button class="icon-btn" title="Notifications">🔔<span class="badge"></span></button>
+                <button class="icon-btn" title="Messages">💬</button>
+                <button class="icon-btn" onclick="window.location.href='login.html'">⏻</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- HERO -->
+            <div class="hero-courses">
+                <div>
+                    <h1>Explore Courses 📚</h1>
+                    <p>200+ expert-curated courses across all tech & creative domains</p>
+                </div>
+                <div class="search-courses">
+                    <span class="search-icon2">🔍</span>
+                    <input type="text" placeholder="Search courses...">
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="courses-stats">
+                <div class="c-stat">
+                    <div class="c-stat-icon">📖</div>
+                    <div>
+                        <div class="c-stat-val">200+</div>
+                        <div class="c-stat-label">Total Courses</div>
+                    </div>
+                </div>
+                <div class="c-stat">
+                    <div class="c-stat-icon">🎓</div>
+                    <div>
+                        <div class="c-stat-val">50+</div>
+                        <div class="c-stat-label">Expert Instructors</div>
+                    </div>
+                </div>
+                <div class="c-stat">
+                    <div class="c-stat-icon">🌟</div>
+                    <div>
+                        <div class="c-stat-val">4.8/5</div>
+                        <div class="c-stat-label">Avg. Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="filter-bar">
+                <button class="filter-chip active" onclick="filterCourse(this, 'all')">All Courses</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'webdev')">Web Dev</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'mobile')">Mobile</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'ai')">AI & Data</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'design')">Design</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'devops')">DevOps</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'cyber')">Cybersecurity</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'music')">Music & Audio</button>
+                <button class="filter-chip" onclick="filterCourse(this, 'edit')">Video Editing</button>
+            </div>
+
+            <!-- COURSES GRID -->
+            <div class="course-grid" id="coursesGrid"></div>
+        </main>
+    </div>
+
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('sidebarMount').innerHTML = getSidebarHTML('courses');
+
+        const coursesData = [
+            { emoji: '💻', bg: 'linear-gradient(135deg,#1a1a3e,#2a1a5e)', title: 'React.js Complete Guide', instructor: 'Sarah Johnson', rating: 4.9, students: '28K', duration: '32h', level: 'Advanced', tag: 'webdev', price: 'Free', enrolled: true, progress: 72 },
+            { emoji: '🐍', bg: 'linear-gradient(135deg,#1a3e1a,#1a4e2a)', title: 'Python for Data Science', instructor: 'Dr. Arun Kumar', rating: 4.8, students: '45K', duration: '48h', level: 'Intermediate', tag: 'ai', price: '₹999', enrolled: true, progress: 45 },
+            { emoji: '🎨', bg: 'linear-gradient(135deg,#3e1a3e,#4e1a4e)', title: 'UI/UX Design Mastery', instructor: 'Maya Patel', rating: 4.7, students: '18K', duration: '28h', level: 'Beginner', tag: 'design', price: '₹799', enrolled: true, progress: 20 },
+            { emoji: '📱', bg: 'linear-gradient(135deg,#3e2a1a,#4e3a1a)', title: 'Flutter App Development', instructor: 'Vikram Singh', rating: 4.9, students: '22K', duration: '40h', level: 'Intermediate', tag: 'mobile', price: '₹1299', enrolled: false, progress: 0 },
+            { emoji: '🤖', bg: 'linear-gradient(135deg,#1a2a3e,#1a3a4e)', title: 'Machine Learning A-Z', instructor: 'Prof. Ravi M.', rating: 4.8, students: '60K', duration: '55h', level: 'Advanced', tag: 'ai', price: 'Free', enrolled: false, progress: 0 },
+            { emoji: '☁️', bg: 'linear-gradient(135deg,#2a1a3e,#3a1a4e)', title: 'AWS Cloud Practitioner', instructor: 'James Carter', rating: 4.6, students: '35K', duration: '30h', level: 'Beginner', tag: 'devops', price: '₹1499', enrolled: false, progress: 0 },
+            { emoji: '🛡️', bg: 'linear-gradient(135deg,#3e1a1a,#4e1a2a)', title: 'Ethical Hacking & Security', instructor: 'Nisha Roy', rating: 4.9, students: '25K', duration: '45h', level: 'Advanced', tag: 'cyber', price: '₹1199', enrolled: false, progress: 0 },
+            { emoji: '🎵', bg: 'linear-gradient(135deg,#1a3e3e,#1a4e4e)', title: 'Music Production Basics', instructor: 'DJ Arjun K.', rating: 4.7, students: '12K', duration: '20h', level: 'Beginner', tag: 'music', price: 'Free', enrolled: false, progress: 0 },
+            { emoji: '🎬', bg: 'linear-gradient(135deg,#2a2a1a,#3a3a1a)', title: 'Video Editing Pro', instructor: 'Priyanka V.', rating: 4.8, students: '17K', duration: '25h', level: 'Intermediate', tag: 'edit', price: '₹699', enrolled: false, progress: 0 },
+            { emoji: '⚡', bg: 'linear-gradient(135deg,#2a1a1a,#4a2a1a)', title: 'Node.js & Express.js', instructor: 'Karan Mehta', rating: 4.8, students: '40K', duration: '36h', level: 'Intermediate', tag: 'webdev', price: '₹899', enrolled: false, progress: 0 },
+            { emoji: '🔐', bg: 'linear-gradient(135deg,#1a1a2a,#2a1a3a)', title: 'DevOps with Docker & K8s', instructor: 'Anita Sharma', rating: 4.7, students: '20K', duration: '42h', level: 'Advanced', tag: 'devops', price: '₹1599', enrolled: false, progress: 0 },
+            { emoji: '📊', bg: 'linear-gradient(135deg,#1a3a1a,#2a4a2a)', title: 'SQL & Database Design', instructor: 'Suresh Babu', rating: 4.6, students: '32K', duration: '22h', level: 'Beginner', tag: 'ai', price: 'Free', enrolled: false, progress: 0 },
+        ];
+
+        let currentFilter = 'all';
+
+        function renderCourses(filter) {
+            const grid = document.getElementById('coursesGrid');
+            const filtered = filter === 'all' ? coursesData : coursesData.filter(c => c.tag === filter);
+            grid.innerHTML = filtered.map(c => `
+        <div class="c-card">
+          <div class="c-thumb" style="background:${c.bg}">
+            ${c.emoji}
+            <span class="c-label badge ${c.price === 'Free' ? 'badge-green' : 'badge-purple'}">${c.price === 'Free' ? 'FREE' : 'PAID'}</span>
+            <div class="c-fav">${c.enrolled ? '❤️' : '🤍'}</div>
+          </div>
+          <div class="c-body">
+            <div class="c-title">${c.title}</div>
+            <div class="c-instructor">👨‍🏫 ${c.instructor}</div>
+            <div class="c-stats">
+              <span class="rating-stars">★★★★★</span>
+              <span>${c.rating}</span>
+              <span>•</span>
+              <span>👥 ${c.students}</span>
+              <span>•</span>
+              <span>⏱ ${c.duration}</span>
+            </div>
+            ${c.enrolled ? `
+              <div style="margin-bottom:14px">
+                <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:6px">
+                  <span style="color:var(--text-muted)">Progress</span>
+                  <span style="color:var(--purple);font-weight:600">${c.progress}%</span>
+                </div>
+                <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${c.progress}%"></div></div>
+              </div>
+            ` : ''}
+            <div class="c-footer">
+              <div>
+                <div class="c-price ${c.price === 'Free' ? 'free' : ''}">${c.price}</div>
+                <div style="font-size:0.7rem;color:var(--text-muted)">${c.level}</div>
+              </div>
+              <button class="btn ${c.enrolled ? 'btn-secondary' : 'btn-primary'} btn-sm">
+                ${c.enrolled ? '▶ Continue' : '+ Enroll'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        function filterCourse(btn, filter) {
+            document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = filter;
+            renderCourses(filter);
+        }
+
+        renderCourses('all');
+    </script>
+</body>
+
+</html>

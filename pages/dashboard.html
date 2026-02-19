@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Vision DeveloperZ</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        /* ===== DASHBOARD ANIMATIONS ===== */
+        @keyframes orb-drift {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -20px) scale(1.08);
+            }
+
+            66% {
+                transform: translate(-20px, 15px) scale(0.95);
+            }
+        }
+
+        @keyframes bar-rise {
+            from {
+                height: 0 !important;
+                opacity: 0;
+            }
+
+            to {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes glow-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 20px rgba(108, 99, 255, 0.35);
+            }
+
+            50% {
+                box-shadow: 0 6px 36px rgba(108, 99, 255, 0.70), 0 0 0 6px rgba(108, 99, 255, 0.1);
+            }
+        }
+
+        @keyframes sparkle {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.85);
+            }
+        }
+
+        /* Orb layer behind banner */
+        .dash-orbs {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.07;
+            animation: orb-drift linear infinite;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--purple);
+            top: -100px;
+            right: -100px;
+            animation-duration: 18s;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--cyan);
+            bottom: 5%;
+            left: -80px;
+            animation-duration: 14s;
+            animation-delay: -6s;
+        }
+
+        .orb-3 {
+            width: 200px;
+            height: 200px;
+            background: var(--pink);
+            top: 40%;
+            right: 20%;
+            animation-duration: 20s;
+            animation-delay: -10s;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.15), rgba(0, 212, 255, 0.08));
+            border: 1px solid rgba(108, 99, 255, 0.25);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            animation: fadeInUp 0.5s ease both;
+            box-shadow: 0 8px 40px rgba(108, 99, 255, 0.1);
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(108, 99, 255, 0.2), transparent 70%);
+            border-radius: 50%;
+            animation: orb-drift 10s ease-in-out infinite;
+        }
+
+        .welcome-banner::after {
+            content: '';
+            position: absolute;
+            left: -20px;
+            bottom: -30px;
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.12), transparent 70%);
+            border-radius: 50%;
+            animation: orb-drift 14s ease-in-out infinite reverse;
+        }
+
+        .welcome-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .welcome-sub {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .welcome-cta {
+            flex-shrink: 0;
+        }
+
+        .daily-streak {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 159, 67, 0.1);
+            border: 1px solid rgba(255, 159, 67, 0.2);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            color: var(--orange);
+            font-weight: 600;
+            margin-top: 10px;
+            width: fit-content;
+        }
+
+        /* ACTIVITY CHART PLACEHOLDER */
+        .activity-chart {
+            height: 140px;
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            padding-top: 10px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            border-radius: 6px 6px 0 0;
+            background: linear-gradient(0deg, var(--purple), var(--cyan));
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .chart-bar:hover {
+            opacity: 1;
+        }
+
+        .chart-labels {
+            display: flex;
+            gap: 6px;
+            padding-top: 8px;
+        }
+
+        .chart-labels span {
+            flex: 1;
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* COURSE CARDS */
+        .course-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-active);
+            box-shadow: 0 12px 40px rgba(108, 99, 255, 0.12);
+        }
+
+        .course-hero {
+            height: 120px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .course-body {
+            padding: 18px;
+        }
+
+        .course-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .course-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .course-progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+        }
+
+        .course-progress-label span:last-child {
+            color: var(--purple);
+            font-weight: 600;
+        }
+
+        /* LEADERBOARD */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .lb-rank {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .lb-rank.gold {
+            background: linear-gradient(135deg, #ffd700, #ffb300);
+            color: #000;
+        }
+
+        .lb-rank.silver {
+            background: linear-gradient(135deg, #c0c0c0, #909090);
+            color: #000;
+        }
+
+        .lb-rank.bronze {
+            background: linear-gradient(135deg, #cd7f32, #a05a2c);
+            color: #fff;
+        }
+
+        .lb-rank.other {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+        }
+
+        .lb-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .lb-info {
+            flex: 1;
+        }
+
+        .lb-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .lb-pts {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .lb-score {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--purple);
+        }
+
+        /* QUICK ACTIONS */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .quick-action {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInUp 0.5s ease both;
+        }
+
+        .quick-action:nth-child(1) {
+            animation-delay: 0.35s;
+        }
+
+        .quick-action:nth-child(2) {
+            animation-delay: 0.45s;
+        }
+
+        .quick-action:nth-child(3) {
+            animation-delay: 0.55s;
+        }
+
+        .quick-action:nth-child(4) {
+            animation-delay: 0.65s;
+        }
+
+        .quick-action:hover {
+            border-color: var(--border-active);
+            background: rgba(108, 99, 255, 0.08);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(108, 99, 255, 0.15);
+        }
+
+        .quick-action:hover .qa-icon {
+            animation: sparkle 1s ease infinite;
+            display: inline-block;
+        }
+
+        .qa-icon {
+            font-size: 1.8rem;
+        }
+
+        .qa-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Animated background orbs -->
+    <div class="dash-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div id="sidebarMount"></div>
+    <div class="main-content">
+        <header class="topbar">
+            <button class="mobile-menu-btn" aria-label="Open menu">☰</button>
+            <div class="topbar-title">🏠 Dashboard</div>
+            <div class="topbar-search">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input type="text" placeholder="Search courses, skills...">
+            </div>
+            <div class="topbar-actions">
+                <button class="icon-btn" title="Notifications">
+                    🔔
+                    <span class="badge"></span>
+                </button>
+                <button class="icon-btn" title="Messages">💬</button>
+                <button class="icon-btn" title="Logout" onclick="window.location.href='login.html'">⏻</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- WELCOME -->
+            <div class="welcome-banner">
+                <div>
+                    <div class="welcome-title" id="greetingTitle">🌟 Good Morning, Alex!</div>
+                    <div class="welcome-sub">You're on a 7-day streak. Keep the momentum going!</div>
+                    <div class="daily-streak">🔥 7 Day Streak — Don't break it today!</div>
+                </div>
+                <div class="welcome-cta">
+                    <a href="courses.html" class="btn btn-primary btn-lg"
+                        style="animation:glow-pulse 2.5s ease-in-out 1s infinite">Continue Learning →</a>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-grid">
+                <div class="stat-card purple anim-fade-up delay-1">
+                    <div class="stat-icon purple">📚</div>
+                    <div class="stat-value" data-count="12">0</div>
+                    <div class="stat-label">Courses Enrolled</div>
+                    <div class="stat-change">↑ 2 this week</div>
+                </div>
+                <div class="stat-card green anim-fade-up delay-2">
+                    <div class="stat-icon green">✅</div>
+                    <div class="stat-value" data-count="68" data-suffix="%">0%</div>
+                    <div class="stat-label">Completion Rate</div>
+                    <div class="stat-change">↑ 5% this month</div>
+                </div>
+                <div class="stat-card pink anim-fade-up delay-3">
+                    <div class="stat-icon pink">⚡</div>
+                    <div class="stat-value" data-count="24">0</div>
+                    <div class="stat-label">Skills Learned</div>
+                    <div class="stat-change">↑ 3 new skills</div>
+                </div>
+                <div class="stat-card orange anim-fade-up delay-4">
+                    <div class="stat-icon orange">🏆</div>
+                    <div class="stat-value" data-count="4850">0</div>
+                    <div class="stat-label">XP Points</div>
+                    <div class="stat-change">↑ 350 this week</div>
+                </div>
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="quick-actions">
+                <a href="courses.html" class="quick-action">
+                    <div class="qa-icon">📖</div>
+                    <div class="qa-label">Resume Course</div>
+                </a>
+                <a href="skills.html" class="quick-action">
+                    <div class="qa-icon">🧠</div>
+                    <div class="qa-label">Skill Test</div>
+                </a>
+                <a href="progress.html" class="quick-action">
+                    <div class="qa-icon">📈</div>
+                    <div class="qa-label">My Progress</div>
+                </a>
+                <a href="profile.html" class="quick-action">
+                    <div class="qa-icon">🎯</div>
+                    <div class="qa-label">Set Goals</div>
+                </a>
+            </div>
+
+            <!-- MAIN GRID -->
+            <div class="grid-2" style="gap:24px">
+                <!-- LEFT COLUMN -->
+                <div style="display:flex;flex-direction:column;gap:24px">
+                    <!-- CONTINUE LEARNING -->
+                    <div>
+                        <div class="section-header">
+                            <div class="section-title">Continue Learning</div>
+                            <a href="courses.html" class="section-link">View All →</a>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px">
+                            <a href="courses.html" class="course-card"
+                                style="display:flex;text-decoration:none;color:inherit">
+                                <div class="course-hero"
+                                    style="background:linear-gradient(135deg,#1a1a3e,#2a1a4e);width:90px;height:auto;flex-shrink:0;font-size:2rem">
+                                    💻</div>
+                                <div class="course-body" style="flex:1">
+                                    <div class="course-title">React.js Complete Guide</div>
+                                    <div class="course-meta">⏱ 2h 30m left • 🎯 Advanced</div>
+                                    <div class="course-progress-label"><span>Progress</span><span>72%</span></div>
+                                    <div class="progress-bar-wrap">
+                                        <div class="progress-bar-fill" style="width:72%"></div>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="courses.html" class="course-card"
+                                style="display:flex;text-decoration:none;color:inherit">
+                                <div class="course-hero"
+                                    style="background:linear-gradient(135deg,#1a3e1a,#1a4e2a);width:90px;height:auto;flex-shrink:0;font-size:2rem">
+                                    🐍</div>
+                                <div class="course-body" style="flex:1">
+                                    <div class="course-title">Python for Data Science</div>
+                                    <div class="course-meta">⏱ 5h 10m left • 🎯 Intermediate</div>
+                                    <div class="course-progress-label"><span>Progress</span><span>45%</span></div>
+                                    <div class="progress-bar-wrap">
+                                        <div class="progress-bar-fill"
+                                            style="width:45%;background:linear-gradient(90deg,#00E5A0,#00D4FF)"></div>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="courses.html" class="course-card"
+                                style="display:flex;text-decoration:none;color:inherit">
+                                <div class="course-hero"
+                                    style="background:linear-gradient(135deg,#3e1a1a,#4e2a1a);width:90px;height:auto;flex-shrink:0;font-size:2rem">
+                                    🎨</div>
+                                <div class="course-body" style="flex:1">
+                                    <div class="course-title">UI/UX Design Mastery</div>
+                                    <div class="course-meta">⏱ 8h 00m left • 🎯 Beginner</div>
+                                    <div class="course-progress-label"><span>Progress</span><span>20%</span></div>
+                                    <div class="progress-bar-wrap">
+                                        <div class="progress-bar-fill"
+                                            style="width:20%;background:linear-gradient(90deg,#FF6B9D,#FF9F43)"></div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ACTIVITY CHART -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">Weekly Activity</div>
+                            <span class="badge badge-purple">This Week</span>
+                        </div>
+                        <div class="activity-chart" id="activityChart"></div>
+                        <div class="chart-labels">
+                            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div style="display:flex;flex-direction:column;gap:24px">
+                    <!-- LEADERBOARD -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">🏆 Leaderboard</div>
+                            <span class="badge badge-orange">This Month</span>
+                        </div>
+                        <div id="leaderboard"></div>
+                    </div>
+
+                    <!-- UPCOMING -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">📅 Upcoming Sessions</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px">
+                            <div
+                                style="display:flex;align-items:center;gap:14px;padding:12px;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.15);border-radius:10px">
+                                <div style="text-align:center;min-width:44px">
+                                    <div style="font-size:1.4rem;font-weight:800;line-height:1;color:var(--purple)">20
+                                    </div>
+                                    <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase">Feb
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.875rem;font-weight:600">Node.js Live Masterclass</div>
+                                    <div style="font-size:0.75rem;color:var(--text-muted)">3:00 PM • Online</div>
+                                </div>
+                                <button class="btn btn-primary btn-sm" style="margin-left:auto">Join</button>
+                            </div>
+                            <div
+                                style="display:flex;align-items:center;gap:14px;padding:12px;background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.15);border-radius:10px">
+                                <div style="text-align:center;min-width:44px">
+                                    <div style="font-size:1.4rem;font-weight:800;line-height:1;color:var(--green)">23
+                                    </div>
+                                    <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase">Feb
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.875rem;font-weight:600">AI/ML Workshop</div>
+                                    <div style="font-size:0.75rem;color:var(--text-muted)">5:00 PM • Online</div>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" style="margin-left:auto">RSVP</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SKILL SNAPSHOT -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">⚡ Skills Snapshot</div>
+                            <a href="skills.html" class="section-link">Assess All →</a>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:14px" id="skillsSnapshot"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('sidebarMount').innerHTML = getSidebarHTML('dashboard');
+
+        // ===== Dynamic greeting =====
+        const hr = new Date().getHours();
+        const greetMap = hr < 12 ? '🌅 Good Morning' : hr < 17 ? '☀️ Good Afternoon' : '🌙 Good Evening';
+        document.getElementById('greetingTitle').textContent = greetMap + ', Alex!';
+
+        // ===== Animated counter-up =====
+        function animateCount(el, target, suffix = '', duration = 1400) {
+            let start = 0;
+            const step = target / (duration / 16);
+            const timer = setInterval(() => {
+                start = Math.min(start + step, target);
+                el.textContent = Math.floor(start).toLocaleString() + suffix;
+                if (start >= target) clearInterval(timer);
+            }, 16);
+        }
+        setTimeout(() => {
+            document.querySelectorAll('.stat-value[data-count]').forEach(el => {
+                const target = +el.dataset.count;
+                const suffix = el.dataset.suffix || '';
+                animateCount(el, target, suffix);
+            });
+        }, 400);
+
+        // ===== Activity chart bars (animated entrance) =====
+        const heights = [40, 70, 55, 90, 80, 50, 65];
+        const chart = document.getElementById('activityChart');
+        heights.forEach((h, i) => {
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar';
+            bar.style.height = '0%';
+            bar.style.transition = `height 0.6s cubic-bezier(0.34,1.56,0.64,1) ${0.5 + i * 0.08}s, opacity 0.4s ease ${0.5 + i * 0.08}s`;
+            chart.appendChild(bar);
+            requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.height = h + '%'; bar.style.opacity = '1'; }));
+        });
+
+
+        // Leaderboard
+        const lbData = [
+            { name: 'Priya Sharma', pts: 6200, rank: 1, avatar: 'PS', bg: '#6C63FF' },
+            { name: 'Alex Kumar', pts: 4850, rank: 2, avatar: 'AK', bg: '#00D4FF' },
+            { name: 'Rahul Dev', pts: 4100, rank: 3, avatar: 'RD', bg: '#FF6B9D' },
+            { name: 'Sneha M.', pts: 3800, rank: 4, avatar: 'SM', bg: '#00E5A0' },
+            { name: 'Arun K.', pts: 3200, rank: 5, avatar: 'AK', bg: '#FF9F43' },
+        ];
+        const rankClass = r => r === 1 ? 'gold' : r === 2 ? 'silver' : r === 3 ? 'bronze' : 'other';
+        const lb = document.getElementById('leaderboard');
+        lb.innerHTML = lbData.map(u => `
+      <div class="leaderboard-item">
+        <div class="lb-rank ${rankClass(u.rank)}">${u.rank}</div>
+        <div class="lb-avatar" style="background:${u.bg}20;color:${u.bg}">${u.avatar}</div>
+        <div class="lb-info">
+          <div class="lb-name">${u.name}</div>
+          <div class="lb-pts">${u.pts.toLocaleString()} XP</div>
+        </div>
+        <div class="lb-score">#${u.rank}</div>
+      </div>
+    `).join('');
+
+        // Skills Snapshot
+        const skillsData = [
+            { name: 'JavaScript', pct: 85, color: 'var(--purple)' },
+            { name: 'Python', pct: 72, color: 'var(--cyan)' },
+            { name: 'React.js', pct: 68, color: 'var(--pink)' },
+            { name: 'SQL', pct: 55, color: 'var(--green)' },
+        ];
+        document.getElementById('skillsSnapshot').innerHTML = skillsData.map(s => `
+            <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:6px">
+                    <span>${s.name}</span>
+                    <span style="color:${s.color};font-weight:600">${s.pct}%</span>
+                </div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" style="width:${s.pct}%;background:${s.color}"></div>
+                </div>
+            </div>
+        `).join('');
+    </script>
+</body>
+
+</html>

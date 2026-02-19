@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress — Vision DeveloperZ</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .progress-hero {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.12), rgba(255, 159, 67, 0.08));
+            border: 1px solid rgba(255, 107, 157, 0.2);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .progress-hero-icon {
+            font-size: 3.5rem;
+            flex-shrink: 0;
+        }
+
+        .progress-hero h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .progress-hero p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* CIRCULAR PROGRESS */
+        .circular-wrap {
+            display: flex;
+            justify-content: space-around;
+            padding: 24px 0;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .circular-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .circular-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .circular-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        /* BAR CHART */
+        .bar-chart-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 180px;
+            padding-top: 10px;
+        }
+
+        .bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar-pair {
+            display: flex;
+            gap: 3px;
+            width: 100%;
+            height: calc(100% - 28px);
+            align-items: flex-end;
+        }
+
+        .bar-item {
+            flex: 1;
+            border-radius: 4px 4px 0 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+
+        .bar-item:hover {
+            opacity: 0.8;
+        }
+
+        .bar-month {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* MILESTONE */
+        .milestone {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+
+        .milestone:hover {
+            border-color: var(--border-active);
+        }
+
+        .milestone-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .milestone-info {
+            flex: 1;
+        }
+
+        .milestone-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .milestone-date {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .milestone-pts {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--purple);
+            flex-shrink: 0;
+        }
+
+        /* CERTIFICATE CARD */
+        .cert-card {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.1), rgba(0, 212, 255, 0.06));
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+        }
+
+        .cert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(108, 99, 255, 0.12);
+        }
+
+        .cert-icon {
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .cert-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .cert-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* XP PROGRESS BAR */
+        .xp-bar-wrap {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            height: 14px;
+            overflow: hidden;
+            margin: 12px 0 8px;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple), var(--cyan));
+            border-radius: 10px;
+            position: relative;
+            transition: width 1s ease;
+        }
+
+        .xp-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 30%;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 0 10px 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div id="sidebarMount"></div>
+    <div class="main-content">
+        <header class="topbar">
+            <button class="mobile-menu-btn" aria-label="Open menu">☰</button>
+            <div class="topbar-title">📊 Progress</div>
+            <div class="topbar-actions">
+                <button class="icon-btn" title="Notifications">🔔<span class="badge"></span></button>
+                <button class="icon-btn" title="Messages">💬</button>
+                <button class="icon-btn" onclick="window.location.href='login.html'">⏻</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- HERO -->
+            <div class="progress-hero">
+                <div class="progress-hero-icon">📊</div>
+                <div>
+                    <h1>Your Progress Report</h1>
+                    <p>Track every milestone, XP earned, and course completion across your learning journey</p>
+                </div>
+            </div>
+
+            <!-- TOP STATS -->
+            <div class="stats-grid" style="margin-bottom:28px">
+                <div class="stat-card purple">
+                    <div class="stat-icon purple">📚</div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Enrolled Courses</div>
+                    <div class="stat-change">↑ 2 this week</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon green">🏁</div>
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-change">↑ 1 this month</div>
+                </div>
+                <div class="stat-card pink">
+                    <div class="stat-icon pink">⏱️</div>
+                    <div class="stat-value">142h</div>
+                    <div class="stat-label">Hours Learned</div>
+                    <div class="stat-change">↑ 12h this week</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon orange">🏆</div>
+                    <div class="stat-value">4,850</div>
+                    <div class="stat-label">Total XP</div>
+                    <div class="stat-change">↑ 350 this week</div>
+                </div>
+            </div>
+
+            <!-- GRID -->
+            <div class="grid-2" style="gap:24px">
+                <!-- LEFT -->
+                <div style="display:flex;flex-direction:column;gap:24px">
+
+                    <!-- XP LEVEL -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">⭐ Level Progress</div>
+                            <span class="badge badge-purple">Level 12</span>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                            <div>
+                                <div style="font-size:2rem;font-weight:800">Level 12</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted)">Pro Developer</div>
+                            </div>
+                            <div style="text-align:right">
+                                <div style="font-size:0.8rem;color:var(--text-secondary)">4,850 / 5,500 XP</div>
+                                <div style="font-size:0.72rem;color:var(--text-muted)">650 XP to Level 13</div>
+                            </div>
+                        </div>
+                        <div class="xp-bar-wrap">
+                            <div class="xp-bar-fill" style="width:88%"></div>
+                        </div>
+                        <div
+                            style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted)">
+                            <span>Level 12</span><span>Level 13</span>
+                        </div>
+                    </div>
+
+                    <!-- COURSE COMPLETION RINGS -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">🎯 Completion Overview</div>
+                        </div>
+                        <div class="circular-wrap">
+                            <div class="circular-item">
+                                <svg width="90" height="90" viewBox="0 0 90 90">
+                                    <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="8" />
+                                    <circle cx="45" cy="45" r="38" fill="none" stroke="#6C63FF" stroke-width="8"
+                                        stroke-dasharray="238.76" stroke-dashoffset="68" stroke-linecap="round"
+                                        transform="rotate(-90 45 45)" />
+                                    <text x="45" y="50" text-anchor="middle" fill="#fff" font-size="16"
+                                        font-weight="800" font-family="Outfit">72%</text>
+                                </svg>
+                                <span class="circular-label">React.js</span>
+                            </div>
+                            <div class="circular-item">
+                                <svg width="90" height="90" viewBox="0 0 90 90">
+                                    <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="8" />
+                                    <circle cx="45" cy="45" r="38" fill="none" stroke="#00E5A0" stroke-width="8"
+                                        stroke-dasharray="238.76" stroke-dashoffset="131" stroke-linecap="round"
+                                        transform="rotate(-90 45 45)" />
+                                    <text x="45" y="50" text-anchor="middle" fill="#fff" font-size="16"
+                                        font-weight="800" font-family="Outfit">45%</text>
+                                </svg>
+                                <span class="circular-label">Python</span>
+                            </div>
+                            <div class="circular-item">
+                                <svg width="90" height="90" viewBox="0 0 90 90">
+                                    <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="8" />
+                                    <circle cx="45" cy="45" r="38" fill="none" stroke="#FF6B9D" stroke-width="8"
+                                        stroke-dasharray="238.76" stroke-dashoffset="191" stroke-linecap="round"
+                                        transform="rotate(-90 45 45)" />
+                                    <text x="45" y="50" text-anchor="middle" fill="#fff" font-size="16"
+                                        font-weight="800" font-family="Outfit">20%</text>
+                                </svg>
+                                <span class="circular-label">UI/UX</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MONTHLY CHART -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">📈 Monthly Learning Hours</div>
+                        </div>
+                        <div class="bar-chart-wrap" id="monthlyChart"></div>
+                        <div style="display:flex;gap:10px;margin-top:12px">
+                            <div
+                                style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-muted)">
+                                <div style="width:12px;height:12px;border-radius:3px;background:var(--purple)"></div>
+                                Learning Hours
+                            </div>
+                            <div
+                                style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-muted)">
+                                <div style="width:12px;height:12px;border-radius:3px;background:var(--cyan)"></div>XP
+                                Gained
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div style="display:flex;flex-direction:column;gap:24px">
+                    <!-- MILESTONES -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">🏅 Recent Milestones</div>
+                        </div>
+                        <div id="milestones"></div>
+                    </div>
+
+                    <!-- CERTIFICATES -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div class="section-title">🎓 Certificates Earned</div>
+                            <span class="badge badge-green">5 Total</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px" id="certs"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('sidebarMount').innerHTML = getSidebarHTML('progress');
+
+        // Monthly chart
+        const months = ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'];
+        const hoursData = [18, 25, 30, 22, 35, 42];
+        const xpData = [300, 450, 500, 400, 600, 700];
+        const maxH = Math.max(...hoursData);
+        const maxX = Math.max(...xpData);
+        const chart = document.getElementById('monthlyChart');
+        chart.innerHTML = months.map((m, i) => `
+      <div class="bar-group">
+        <div class="bar-pair">
+          <div class="bar-item" style="height:${(hoursData[i] / maxH) * 100}%;background:linear-gradient(0deg,var(--purple),rgba(108,99,255,0.4))"></div>
+          <div class="bar-item" style="height:${(xpData[i] / maxX) * 100}%;background:linear-gradient(0deg,var(--cyan),rgba(0,212,255,0.4))"></div>
+        </div>
+        <div class="bar-month">${m}</div>
+      </div>
+    `).join('');
+
+        // Milestones
+        const miles = [
+            { icon: '🔥', bg: 'rgba(255,107,157,0.12)', title: '7-Day Learning Streak', date: 'Feb 15, 2026', pts: '+100 XP' },
+            { icon: '⚡', bg: 'rgba(108,99,255,0.12)', title: 'Completed JavaScript Module', date: 'Feb 10, 2026', pts: '+200 XP' },
+            { icon: '🏆', bg: 'rgba(255,159,67,0.12)', title: 'Ranked Top 10 Leaderboard', date: 'Feb 05, 2026', pts: '+150 XP' },
+            { icon: '🎯', bg: 'rgba(0,229,160,0.12)', title: 'First Project Submitted', date: 'Jan 28, 2026', pts: '+300 XP' },
+            { icon: '📚', bg: 'rgba(0,212,255,0.12)', title: '5 Courses Enrolled', date: 'Jan 20, 2026', pts: '+50 XP' },
+        ];
+        document.getElementById('milestones').innerHTML = miles.map(m => `
+      <div class="milestone">
+        <div class="milestone-icon" style="background:${m.bg}">${m.icon}</div>
+        <div class="milestone-info">
+          <div class="milestone-title">${m.title}</div>
+          <div class="milestone-date">${m.date}</div>
+        </div>
+        <div class="milestone-pts">${m.pts}</div>
+      </div>
+    `).join('');
+
+        // Certificates
+        const certs = [
+            { icon: '📜', title: 'HTML & CSS Mastery', date: 'Jan 2026' },
+            { icon: '🏅', title: 'JavaScript Fundamentals', date: 'Dec 2025' },
+            { icon: '⚛️', title: 'React.js Foundations', date: 'Nov 2025' },
+            { icon: '🐍', title: 'Python Basics', date: 'Oct 2025' },
+            { icon: '🗄️', title: 'SQL Essentials', date: 'Sep 2025' },
+        ];
+        document.getElementById('certs').innerHTML = certs.map(c => `
+      <div class="cert-card">
+        <div class="cert-icon">${c.icon}</div>
+        <div>
+          <div class="cert-title">${c.title}</div>
+          <div class="cert-date">Earned: ${c.date}</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="margin-left:auto">Download</button>
+      </div>
+    `).join('');
+    </script>
+</body>
+
+</html>
