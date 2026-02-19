@@ -1,0 +1,8 @@
+{
+  "name": "vision-developerz",
+  "version": "1.0.0",
+  "description": "Vision DeveloperZ — Ed-Tech Web App",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
