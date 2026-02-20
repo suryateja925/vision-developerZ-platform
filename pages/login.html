@@ -503,17 +503,31 @@
     <!-- Firebase Auth Logic -->
     <script type="module">
         // ── Imports ───────────────────────────────────────────────
-        import { auth } from '../js/firebase.js';
-        import {
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            updateProfile,
-            sendPasswordResetEmail,
-            signInWithPopup,
-            GoogleAuthProvider,
-            GithubAuthProvider,
-            onAuthStateChanged
-        } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { 
+            auth,
+            loginWithEmail,
+            signupWithEmail,
+            loginWithGoogle,
+            loginWithGithub,
+            resetPassword,
+            onAuthChange
+        } from '../js/firebase.js';
+        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+
+        console.log('📄 Login page loaded');
+        console.log('🔍 Checking if Firebase auth is initialized...');
+
+        // ── Verify Firebase is initialized ──────────────────────
+        setTimeout(() => {
+            if (!auth) {
+                console.error('❌ CRITICAL: Firebase auth not initialized!');
+                alert('⚠️ Firebase services failed to initialize. Please refresh the page.');
+            } else {
+                console.log('✅ Firebase auth is ready');
+                console.log('   Auth service:', auth.constructor.name);
+                console.log('   Current persistence:', auth.currentUser ? 'Has user' : 'No user');
+            }
+        }, 500);
 
         // ── Tab switcher ──────────────────────────────────────────
         window.switchTab = function (tab) {
@@ -524,15 +538,20 @@
         };
 
         // ── Redirect if already logged in ─────────────────────────
+        console.log('🔐 Setting up auth state listener...');
         onAuthStateChanged(auth, user => {
             if (user) {
-                console.log('✅ Already logged in:', user.email);
+                console.log('✅ User already logged in:', user.email);
+                console.log('   Redirecting to dashboard...');
                 window.location.href = 'dashboard.html';
+            } else {
+                console.log('✅ No active session - login form ready');
             }
         });
 
         // ── Toast helper ──────────────────────────────────────────
         function toast(msg, type = 'error') {
+            console.log(`[TOAST-${type}]`, msg);
             const existing = document.getElementById('authToast');
             if (existing) existing.remove();
             const t = document.createElement('div');
@@ -566,6 +585,7 @@
                 'auth/user-not-found': '🔍 No account found with this email.',
                 'auth/wrong-password': '🔑 Incorrect password. Try again.',
                 'auth/invalid-credential': '🔑 Invalid email or password. Please check and try again.',
+                'auth/invalid-login-credentials': '🔑 Invalid email or password. Please check and try again.',
                 'auth/email-already-in-use': '📮 This email is already registered. Try logging in.',
                 'auth/weak-password': '🔒 Password must be at least 6 characters.',
                 'auth/popup-closed-by-user': '❌ Sign-in popup was closed.',
@@ -574,9 +594,12 @@
                 'auth/too-many-requests': '⚠️ Too many attempts. Please wait a moment and try again.',
                 'auth/operation-not-allowed': '⚠️ This sign-in method is not enabled in Firebase console.',
                 'auth/account-exists-with-different-credential': '⚠️ An account already exists with this email using a different sign-in method.',
+                'auth/internal-error': '🔧 Firebase internal error. This may be a configuration issue. Check Firebase Console and browser console for details.',
+                'auth/cors-not-allowed': '🔒 Cross-origin request blocked. Is this domain authorized in Firebase?',
+                'auth/unauthorized-domain': '🔒 This domain is not authorized in Firebase. Add it to Firebase Console > Authentication > Settings > Authorized domains.',
             };
-            console.error('🔴 Firebase Auth Error:', code);
-            return map[code] || `⚠️ Something went wrong (${code}). Please try again.`;
+            console.error('🔴 Firebase Auth Error Code:', code);
+            return map[code] || `⚠️ Something went wrong (${code}). Please check browser console for details.`;
         }
 
         // ── Email/Password LOGIN ──────────────────────────────────
@@ -584,20 +607,139 @@
         loginBtn.addEventListener('click', async () => {
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
-            if (!email || !password) { toast('📝 Please fill in all fields.'); return; }
+            
+            console.log('🔐 Login attempt:', { email, password: password ? '****' : 'empty' });
+            
+            if (!email || !password) { 
+                toast('📝 Please fill in all fields.');
+                console.warn('⚠️ Validation failed: missing email or password');
+                return; 
+            }
+            
             setLoading(loginBtn, true, 'Sign In →');
             try {
-                const cred = await signInWithEmailAndPassword(auth, email, password);
-                console.log('✅ Login success:', cred.user.email);
+                console.log('📤 Calling loginWithEmail()...');
+                const cred = await loginWithEmail(email, password);
+                console.log('✅ LOGIN SUCCESSFUL');
                 toast('✅ Signed in! Redirecting...', 'success');
                 setTimeout(() => window.location.href = 'dashboard.html', 900);
             } catch (e) {
-                toast(friendlyError(e.code));
+                console.error('❌ LOGIN FAILED:', {
+                    code: e.code,
+                    message: e.message,
+                    error: e
+                });
+                toast(friendlyError(e.code || e.message));
                 setLoading(loginBtn, false, 'Sign In →');
             }
         });
 
         // ── Email/Password SIGNUP ─────────────────────────────────
+        const signupBtn = document.getElementById('signupBtn');
+        signupBtn.addEventListener('click', async () => {
+            const first = document.getElementById('signupFirst').value.trim();
+            const last = document.getElementById('signupLast').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            
+            console.log('📝 Signup attempt:', { 
+                name: `${first} ${last}`, 
+                email, 
+                password: password ? '****' : 'empty' 
+            });
+            
+            if (!first || !email || !password) { 
+                toast('📝 Please fill in all required fields.');
+                return; 
+            }
+            if (password.length < 6) { 
+                toast('🔒 Password must be at least 6 characters.');
+                return; 
+            }
+            
+            setLoading(signupBtn, true, 'Create Account →');
+            try {
+                const displayName = `${first} ${last}`.trim();
+                console.log('📤 Calling signupWithEmail()...');
+                const cred = await signupWithEmail(email, password, displayName);
+                console.log('✅ SIGNUP SUCCESSFUL:', cred.user.email);
+                toast('🎉 Account created! Redirecting...', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 900);
+            } catch (e) {
+                console.error('❌ SIGNUP FAILED:', {
+                    code: e.code,
+                    message: e.message,
+                    error: e
+                });
+                toast(friendlyError(e.code || e.message));
+                setLoading(signupBtn, false, 'Create Account →');
+            }
+        });
+
+        // ── Google Sign-In ────────────────────────────────────────
+        document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+            console.log('🔵 Google sign-in clicked');
+            try {
+                const cred = await loginWithGoogle();
+                console.log('✅ GOOGLE SIGN-IN SUCCESSFUL:', cred.user.email);
+                toast('✅ Google sign-in successful!', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 900);
+            } catch (e) {
+                if (e.code !== 'auth/popup-closed-by-user') {
+                    console.error('❌ GOOGLE SIGN-IN FAILED:', e.code, e.message);
+                    toast(friendlyError(e.code || e.message));
+                }
+            }
+        });
+
+        // ── GitHub Sign-In ────────────────────────────────────────
+        document.getElementById('githubLoginBtn').addEventListener('click', async () => {
+            console.log('⚫ GitHub sign-in clicked');
+            try {
+                const cred = await loginWithGithub();
+                console.log('✅ GITHUB SIGN-IN SUCCESSFUL:', cred.user.email);
+                toast('✅ GitHub sign-in successful!', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 900);
+            } catch (e) {
+                if (e.code !== 'auth/popup-closed-by-user') {
+                    console.error('❌ GITHUB SIGN-IN FAILED:', e.code, e.message);
+                    toast(friendlyError(e.code || e.message));
+                }
+            }
+        });
+
+        // ── Forgot Password ───────────────────────────────────────
+        document.getElementById('forgotLink').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            if (!email) { 
+                toast('📧 Enter your email above first, then click Forgot password.', 'info'); 
+                return; 
+            }
+            try {
+                console.log('📧 Requesting password reset for:', email);
+                await resetPassword(email);
+                toast('📬 Password reset email sent! Check your inbox.', 'success');
+            } catch (e) {
+                console.error('❌ PASSWORD RESET FAILED:', e.code, e.message);
+                toast(friendlyError(e.code || e.message));
+            }
+        });
+
+        // ── Enter key support ─────────────────────────────────────
+        document.getElementById('loginPassword').addEventListener('keydown', e => {
+            if (e.key === 'Enter') loginBtn.click();
+        });
+        document.getElementById('signupPassword').addEventListener('keydown', e => {
+            if (e.key === 'Enter') signupBtn.click();
+        });
+        document.getElementById('loginEmail').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('loginPassword').focus();
+        });
+        document.getElementById('signupEmail').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('signupPassword').focus();
+        });
+    </script>
         const signupBtn = document.getElementById('signupBtn');
         signupBtn.addEventListener('click', async () => {
             const first = document.getElementById('signupFirst').value.trim();
