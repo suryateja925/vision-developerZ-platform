@@ -418,6 +418,7 @@ body {
     top: 0;
     height: var(--topbar-height);
     background: rgba(10, 10, 15, 0.85);
+    -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -887,6 +888,7 @@ body {
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
     z-index: 99;
+    -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
 }
 
@@ -1108,4 +1110,158 @@ html.light .topbar-panel {
 
 html.light .panel-item.unread {
     background: rgba(108, 99, 255, 0.05);
+}
+
+/* ===== UTILITY CLASSES ===== */
+.flex-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.gap-12 {
+    gap: 12px;
+}
+
+.gap-14 {
+    gap: 14px;
+}
+
+.gap-24 {
+    gap: 24px;
+}
+
+.flex-1 {
+    flex: 1;
+}
+
+.course-link {
+    display: flex;
+    text-decoration: none;
+    color: inherit;
+}
+
+.course-hero-base {
+    width: 90px;
+    height: auto;
+    flex-shrink: 0;
+    font-size: 2rem;
+}
+
+.progress-bar-basic {
+    width: 72%;
+}
+
+.mb-auto {
+    margin-left: auto;
+}
+
+.event-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.event-item-purple {
+    background: rgba(108, 99, 255, 0.08);
+    border: 1px solid rgba(108, 99, 255, 0.15);
+}
+
+.event-item-green {
+    background: rgba(0, 229, 160, 0.08);
+    border: 1px solid rgba(0, 229, 160, 0.15);
+}
+
+.event-date {
+    text-align: center;
+    min-width: 44px;
+}
+
+.event-date-number {
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.event-date-month {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.event-details {
+    flex: 1;
+}
+
+.event-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.event-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.notif-toast-container {
+    position: fixed;
+    bottom: 28px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.glow-animation {
+    animation: glow-pulse 2.5s ease-in-out 1s infinite;
+}
+
+.purple-text {
+    color: var(--purple);
+}
+
+.green-text {
+    color: var(--green);
+}
+
+/* Course specific styles */
+.course-hero-react {
+    background: linear-gradient(135deg, #1a1a3e, #2a1a4e) !important;
+}
+
+.course-hero-python {
+    background: linear-gradient(135deg, #1a3e1a, #1a4e2a) !important;
+}
+
+.course-hero-ui {
+    background: linear-gradient(135deg, #3e1a1a, #4e2a1a) !important;
+}
+
+/* Progress bar colors */
+.progress-bar-react {
+    background: linear-gradient(90deg, #6C63FF, #00D4FF) !important;
+}
+
+.progress-bar-python {
+    background: linear-gradient(90deg, #00E5A0, #00D4FF) !important;
+}
+
+.progress-bar-ui {
+    background: linear-gradient(90deg, #FF6B9D, #FF9F43) !important;
+}
+
+/* Progress bar widths */
+.progress-w-72 {
+    width: 72% !important;
+}
+
+.progress-w-45 {
+    width: 45% !important;
+}
+
+.progress-w-20 {
+    width: 20% !important;
 }
